@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Image URL Test</title>
+</head>
+<body>
+    <h1>Testing Image URLs</h1>
+    <div id="results"></div>
+
+    <script>
+        // Simulate the getImageUrl function
+        const getImageUrl = (imagePath) => {
+            if (!imagePath) return null;
+            if (imagePath.startsWith('http')) return imagePath;
+            if (imagePath.startsWith('/uploads/')) {
+                const apiUrl = 'http://localhost:4000/api';
+                const baseUrl = apiUrl.replace('/api', '');
+                return `${baseUrl}${imagePath}`;
+            }
+            return imagePath;
+        };
+
+        // Test cases
+        const testCases = [
+            '/uploads/thumbnail-1773774124131-119176286.png',
+            '/uploads/thumbnail-1773774317882-565236533.jpeg',
+            'http://example.com/image.jpg',
+            null
+        ];
+
+        const resultsDiv = document.getElementById('results');
+
+        testCases.forEach(testPath => {
+            const result = getImageUrl(testPath);
+            const p = document.createElement('p');
+            p.innerHTML = `<strong>Input:</strong> ${testPath}<br><strong>Output:</strong> ${result}`;
+            resultsDiv.appendChild(p);
+
+            // If it's a valid URL, try to load it
+            if (result && result.startsWith('http')) {
+                const img = document.createElement('img');
+                img.src = result;
+                img.style.maxWidth = '200px';
+                img.onerror = () => {
+                    img.alt = 'Failed to load: ' + result;
+                };
+                resultsDiv.appendChild(img);
+                resultsDiv.appendChild(document.createElement('br'));
+            }
+        });
+    </script>
+</body>
+</html>
